@@ -97,7 +97,21 @@ jobs:
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          # Install only current SDK packages. The old standalone "tools"
+          # package was removed from Google's SDK repository.
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+
+      - name: Verify Gradle wrapper and Java
+        shell: bash
+        working-directory: ${{ steps.extract.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          java -version
+          ./gradlew --version
 
       - name: Build ARK debug APK from extracted source
         shell: bash
